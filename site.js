@@ -5,6 +5,22 @@ var today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 all('.notice').forEach(function(n){if((n.dataset.from&&today<n.dataset.from)||(n.dataset.to&&today>n.dataset.to))n.remove()});
 // 휴대폰 메뉴: 고르거나 바깥을 누르면 닫힘
 var mm=$('.m-menu');if(mm)document.addEventListener('click',function(e){if(mm.open&&(!mm.contains(e.target)||e.target.closest('.m-menu a')))mm.open=false}),document.addEventListener('keydown',function(e){if(e.key==='Escape'&&mm.open){mm.open=false;$('summary',mm).focus()}});
+// 첫 사진 물 위로 올라오는 김. 사진을 바꾸거나 움직임 줄이기를 켰거나 WebGL 이 없으면 사진만 보인다
+(function(){var h=$('.hero>img');if(!h||calm.matches||!/pool-night/.test(h.getAttribute('src')))return;var c=document.createElement('canvas');c.width=800;c.height=Math.round(800*h.getAttribute('height')/h.getAttribute('width'));c.setAttribute('aria-hidden','true');
+var g=c.getContext('webgl',{premultipliedAlpha:true,antialias:false,powerPreference:'low-power'});if(!g)return;
+var sh=function(t,s){var o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);g.attachShader(P,o)},P=g.createProgram();
+sh(g.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}');
+sh(g.FRAGMENT_SHADER,'#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;uniform float t;uniform sampler2D m;'
++'float r(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}'
++'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(r(i),r(i+vec2(1,0)),f.x),mix(r(i+vec2(0,1)),r(i+vec2(1,1)),f.x),f.y);}'
++'float b(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}'
++'float w(vec2 q,float k,float u){vec2 p=vec2(q.x*7.*k+sin(q.y*9.+t*.25)*.18,q.y*4.6*k+t*u+40.);vec2 d=vec2(b(p*.8+vec2(0.,t*.05)),b(p*.8+vec2(5.2,1.3-t*.04)))-.47;return smoothstep(.34,.72,b(p+d*2.4));}'
++'void main(){float k=texture2D(m,v).r;if(k<.01){gl_FragColor=vec4(0.);return;}vec2 q=vec2(v.x*1.546,v.y);float s=w(q,1.,.3)*.62+w(q+3.7,1.9,.52)*.38;s*=.55+.75*n(vec2(q.x*2.2+t*.06,t*.11));float a=clamp(s*pow(k,.62)*1.5,0.,.66);gl_FragColor=vec4(mix(vec3(.80,.82,.97),vec3(.78,.93,1.),k)*a,a);}');
+g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))return;g.useProgram(P);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);var a=g.getAttribLocation(P,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
+var u=g.getUniformLocation(P,'t'),im=new Image,see=true,on=0,last=0,T=20,ok=true,run=function(x){on=0;if(!see||document.hidden||!ok||calm.matches){last=0;return}if(!last||x-last>31){T+=last?Math.min(.1,(x-last)/1e3):0;last=x;g.uniform1f(u,T);g.drawArrays(g.TRIANGLES,0,3)}go()},go=function(){if(!on)on=requestAnimationFrame(run)};
+im.onload=function(){g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);[[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE],[g.TEXTURE_MIN_FILTER,g.LINEAR]].forEach(function(z){g.texParameteri(g.TEXTURE_2D,z[0],z[1])});
+h.after(c);new IntersectionObserver(function(e){see=e[0].isIntersecting;if(see)go()}).observe(c);document.addEventListener('visibilitychange',go);calm.addEventListener('change',function(){c.hidden=calm.matches;go()});c.addEventListener('webglcontextlost',function(){ok=false;c.remove()});go();setTimeout(function(){c.classList.add('on')},60)};
+im.src=h.getAttribute('src').replace(/pool-night.*$/,'steam.webp')})();
 // 사진 넘기기: 밀기, 화살표 단추, 방향키
 all('.galbox').forEach(function(b){var t=$('.track',b),im=all('img',t),cap=$('.cap',b).children,p=$('.prev',b),n=$('.next',b);if(!p)return;
 var at=function(){return Math.round(t.scrollLeft/(t.clientWidth||1))},to=function(d){t.scrollTo({left:(at()+d)*t.clientWidth,behavior:ease()})};
